@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Log Progress — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Log Progress'"></th:block>
+
+    <main class="page-content">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/progress">Progress</a></li>
+          <li class="breadcrumb-item active">Log New Session</li>
+        </ol>
+      </nav>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-7 fade-in-up">
+          <div class="card">
+            <div class="card-header">
+              <i class="fas fa-chart-line text-success"></i> Log Practice Session
+            </div>
+            <div class="card-body">
+
+              <form action="/progress/add" method="post" th:object="${progress}" novalidate>
+
+                <!-- Hobby Selection -->
+                <div class="mb-3">
+                  <label class="form-label" for="hobbySelect">
+                    Select Hobby <span class="text-danger">*</span>
+                  </label>
+                  <select class="form-select" id="hobbySelect" name="hobbyId" required>
+                    <option value="">— Choose a hobby —</option>
+                    <option th:each="h : ${allHobbies}"
+                            th:value="${h.id}"
+                            th:text="${h.name}"
+                            th:selected="${selectedHobbyId != null and h.id == selectedHobbyId}">Hobby</option>
+                  </select>
+                </div>
+
+                <!-- Date -->
+                <div class="mb-3">
+                  <label class="form-label" for="progressDate">
+                    Date <span class="text-danger">*</span>
+                  </label>
+                  <input type="date" class="form-control"
+                         th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'"
+                         id="progressDate" th:field="*{date}" required/>
+                  <div class="invalid-feedback" th:errors="*{date}">Date error</div>
+                </div>
+
+                <!-- Hours -->
+                <div class="mb-3">
+                  <label class="form-label" for="progressHours">
+                    Hours Spent <span class="text-danger">*</span>
+                  </label>
+                  <input type="number" class="form-control"
+                         th:classappend="${#fields.hasErrors('hours')} ? 'is-invalid'"
+                         id="progressHours" th:field="*{hours}"
+                         step="0.5" min="0.1" max="24"
+                         placeholder="e.g. 1.5" required/>
+                  <div class="form-text">Enter hours (0.1 to 24). You can use decimals like 1.5.</div>
+                  <div class="invalid-feedback" th:errors="*{hours}">Hours error</div>
+                </div>
+
+                <!-- Rating -->
+                <div class="mb-3">
+                  <label class="form-label" for="progressRating">
+                    Session Rating (1–10) <span class="text-danger">*</span>
+                  </label>
+                  <input type="range" class="form-range" id="ratingRange"
+                         min="1" max="10" step="1"
+                         th:value="${progress.rating != null ? progress.rating : 7}"
+                         oninput="syncRating(this.value)"/>
+                  <input type="number" class="form-control mt-2"
+                         th:classappend="${#fields.hasErrors('rating')} ? 'is-invalid'"
+                         id="progressRating" th:field="*{rating}"
+                         min="1" max="10" required
+                         oninput="syncSlider(this.value)"/>
+                  <div class="form-text">
+                    1 = Very poor &nbsp;|&nbsp; 5 = Average &nbsp;|&nbsp; 10 = Excellent
+                  </div>
+                  <div class="invalid-feedback" th:errors="*{rating}">Rating error</div>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-4">
+                  <label class="form-label" for="progressNotes">Notes (optional)</label>
+                  <textarea class="form-control" id="progressNotes" th:field="*{notes}"
+                            placeholder="What did you practice? Any milestones or observations..."></textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="fas fa-save me-1"></i> Save Progress
+                  </button>
+                  <a href="/progress" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+<script>
+  function syncRating(val) {
+    document.getElementById('progressRating').value = val;
+  }
+  function syncSlider(val) {
+    const v = Math.min(10, Math.max(1, parseInt(val) || 1));
+    document.getElementById('ratingRange').value = v;
+  }
+</script>
+</body>
+</html>

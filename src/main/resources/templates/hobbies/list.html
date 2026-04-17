@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Hobbies — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='My Hobbies'"></th:block>
+
+    <main class="page-content">
+
+      <!-- Flash -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-3">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Page Header -->
+      <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h1><i class="fas fa-star me-2 text-primary-custom"></i>My Hobbies</h1>
+          <p>Manage all your hobbies. Add, edit, or delete them here.</p>
+        </div>
+        <a href="/hobbies/add" class="btn btn-primary">
+          <i class="fas fa-plus me-1"></i> Add Hobby
+        </a>
+      </div>
+
+      <!-- ── Search & Filter Bar ──────────────────────────── -->
+      <div class="card mb-4 fade-in-up">
+        <div class="card-body py-3">
+          <form method="get" action="/hobbies" class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <div class="search-bar">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="query" class="form-control"
+                       th:value="${query}" placeholder="Search hobbies by name, category, description..."/>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat}"
+                        th:selected="${cat == category}">Category</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-1"></i> Filter
+              </button>
+            </div>
+            <div class="col-md-1">
+              <a href="/hobbies" class="btn btn-outline-secondary w-100" title="Clear filters">
+                <i class="fas fa-times"></i>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── Hobby Table ──────────────────────────────────── -->
+      <div class="card fade-in-up delay-1">
+        <div class="card-body p-0">
+
+          <!-- Empty -->
+          <div th:if="${#lists.isEmpty(hobbies)}" class="empty-state">
+            <div class="empty-icon">🌟</div>
+            <h5>No hobbies found</h5>
+            <p th:if="${query != '' or category != ''}">Try clearing your search filters.</p>
+            <p th:if="${query == '' and category == ''}">You haven't added any hobbies yet. Start your journey!</p>
+            <a href="/hobbies/add" class="btn btn-primary btn-sm">
+              <i class="fas fa-plus me-1"></i> Add Hobby
+            </a>
+          </div>
+
+          <div th:if="${!#lists.isEmpty(hobbies)}" class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Start Date</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="hobby, stat : ${hobbies}">
+                  <td class="text-muted" th:text="${currentPage * 8 + stat.index + 1}">1</td>
+                  <td>
+                    <div class="fw-700" th:text="${hobby.name}">Hobby</div>
+                  </td>
+                  <td>
+                    <span th:if="${hobby.category != null and !hobby.category.isEmpty()}"
+                          class="badge"
+                          style="background:rgba(108,99,255,.12); color:#6c63ff;"
+                          th:text="${hobby.category}">Art</span>
+                    <span th:if="${hobby.category == null or hobby.category.isEmpty()}"
+                          class="text-muted">—</span>
+                  </td>
+                  <td class="text-muted" th:text="${hobby.description != null ? #strings.abbreviate(hobby.description, 60) : '—'}">—</td>
+                  <td class="text-muted" th:text="${hobby.startDate != null ? hobby.startDate : '—'}">—</td>
+                  <td class="text-center">
+                    <a th:href="@{/progress/add(hobbyId=${hobby.id})}"
+                       class="btn btn-sm btn-outline-success me-1" title="Log Progress">
+                      <i class="fas fa-plus"></i> Log
+                    </a>
+                    <a th:href="@{/goals/add(hobbyId=${hobby.id})}"
+                       class="btn btn-sm btn-outline-warning me-1" title="Add Goal">
+                      <i class="fas fa-trophy"></i>
+                    </a>
+                    <a th:href="@{/hobbies/edit/{id}(id=${hobby.id})}"
+                       class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                      <i class="fas fa-pen"></i>
+                    </a>
+                    <form th:action="@{/hobbies/delete/{id}(id=${hobby.id})}" method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Delete this hobby and all its progress/goals?')">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- ── Pagination ──────────────────────────────── -->
+          <div th:if="${totalPages > 1}" class="d-flex justify-content-center p-3 border-top">
+            <nav>
+              <ul class="pagination mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                  <a class="page-link" th:href="@{/hobbies(page=${currentPage - 1}, query=${query}, category=${category})}">
+                    <i class="fas fa-chevron-left"></i>
+                  </a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                  <a class="page-link" th:href="@{/hobbies(page=${i}, query=${query}, category=${category})}"
+                     th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled'">
+                  <a class="page-link" th:href="@{/hobbies(page=${currentPage + 1}, query=${query}, category=${category})}">
+                    <i class="fas fa-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

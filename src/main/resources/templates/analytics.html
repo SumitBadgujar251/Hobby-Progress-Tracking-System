@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Analytics — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Analytics'"></th:block>
+
+    <main class="page-content">
+
+      <!-- Header -->
+      <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h1><i class="fas fa-chart-bar me-2 text-primary-custom"></i>Analytics</h1>
+          <p>Visual insights into your hobby progress and performance trends.</p>
+        </div>
+        <!-- Range Selector -->
+        <div class="btn-group" role="group" id="rangeSelector">
+          <button class="btn btn-outline-primary btn-sm active" data-days="7">7 Days</button>
+          <button class="btn btn-outline-primary btn-sm" data-days="30">30 Days</button>
+          <button class="btn btn-outline-primary btn-sm" data-days="90">90 Days</button>
+        </div>
+      </div>
+
+      <!-- ── Highlight Cards ───────────────────────────────── -->
+      <div class="row g-3 mb-4 fade-in-up">
+
+        <div class="col-md-4">
+          <div class="stat-card purple">
+            <div class="stat-icon purple"><i class="fas fa-fire"></i></div>
+            <div class="stat-value" th:text="${mostActiveHobby}">—</div>
+            <div class="stat-label">Most Active Hobby</div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="stat-card green">
+            <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+            <div class="stat-value" th:text="${goalStats['completed']}">0</div>
+            <div class="stat-label">Goals Completed</div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="fas fa-percent"></i></div>
+            <div class="stat-value" th:text="${goalStats['percentage'] + '%'}">0%</div>
+            <div class="stat-label">Goal Completion Rate</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Row 1: Daily Hours + Hobby Hours ────────────── -->
+      <div class="row g-4 mb-4 fade-in-up delay-1">
+
+        <!-- Daily Hours Line Chart -->
+        <div class="col-lg-8">
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="fas fa-clock text-primary-custom"></i> Daily Practice Hours
+            </div>
+            <div class="chart-subtitle" id="dailyChartSubtitle">Last 7 days activity</div>
+            <canvas id="dailyHoursChart" height="120"></canvas>
+          </div>
+        </div>
+
+        <!-- Goal Completion Doughnut -->
+        <div class="col-lg-4">
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="fas fa-trophy text-warning"></i> Goal Status
+            </div>
+            <div class="chart-subtitle">Completed vs Pending</div>
+            <canvas id="goalDonutChart" height="200"></canvas>
+            <div class="text-center mt-3">
+              <div class="d-flex justify-content-center gap-4">
+                <div>
+                  <div class="fw-700 text-success" th:text="${goalStats['completed']}">0</div>
+                  <small class="text-muted">Completed</small>
+                </div>
+                <div>
+                  <div class="fw-700 text-warning" th:text="${goalStats['pending']}">0</div>
+                  <small class="text-muted">Pending</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Row 2: Per-Hobby Hours + Rating Trend ─────── -->
+      <div class="row g-4 fade-in-up delay-2">
+
+        <!-- Per-Hobby Bar Chart -->
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="fas fa-star text-warning"></i> Hours per Hobby
+            </div>
+            <div class="chart-subtitle">Total hours spent on each hobby</div>
+            <canvas id="hobbyHoursChart" height="240"></canvas>
+          </div>
+        </div>
+
+        <!-- Rating Trend Line -->
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="fas fa-heart text-danger"></i> Rating Trend
+            </div>
+            <div class="chart-subtitle" id="ratingChartSubtitle">Average session rating over last 7 days</div>
+            <canvas id="ratingTrendChart" height="240"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+<script>
+  // ── Color Palette ──────────────────────────────────────────────
+  const PRIMARY   = '#6c63ff';
+  const PRIMARY_A = 'rgba(108, 99, 255, 0.15)';
+  const SUCCESS   = '#10b981';
+  const SUCCESS_A = 'rgba(16, 185, 129, 0.15)';
+  const WARNING   = '#f59e0b';
+  const DANGER    = '#ef4444';
+  const INFO      = '#06b6d4';
+
+  const COLORS = [PRIMARY, SUCCESS, WARNING, INFO, DANGER,
+                  '#a78bfa', '#34d399', '#fbbf24', '#38bdf8', '#f87171'];
+
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = '#64748b';
+
+  // ── Chart instances ─────────────────────────────────────────────
+  let dailyChart, ratingChart;
+
+  // ── Helpers ─────────────────────────────────────────────────────
+  async function fetchJSON(url) {
+    const res = await fetch(url);
+    return res.json();
+  }
+
+  function noDataPlugin(label = 'No data yet') {
+    return {
+      id: 'noData',
+      afterDraw(chart) {
+        if (chart.data.labels.length === 0) {
+          const ctx = chart.ctx;
+          const { width, height } = chart;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '14px Inter, sans-serif';
+          ctx.fillText(label, width / 2, height / 2);
+          ctx.restore();
+        }
+      }
+    };
+  }
+
+  // ── 1. Daily Hours Line Chart ────────────────────────────────────
+  async function loadDailyHours(days) {
+    const data = await fetchJSON(`/analytics/api/daily-hours?days=${days}`);
+    document.getElementById('dailyChartSubtitle').textContent = `Last ${days} days activity`;
+
+    if (dailyChart) {
+      dailyChart.data.labels = data.labels;
+      dailyChart.data.datasets[0].data = data.data;
+      dailyChart.update();
+      return;
+    }
+
+    const ctx = document.getElementById('dailyHoursChart').getContext('2d');
+    dailyChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Hours',
+          data: data.data,
+          borderColor: PRIMARY,
+          backgroundColor: PRIMARY_A,
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: PRIMARY,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.parsed.y.toFixed(1)}h`
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(0,0,0,.05)' },
+            ticks: { callback: v => v + 'h' }
+          }
+        }
+      },
+      plugins: [noDataPlugin('No sessions logged yet')]
+    });
+  }
+
+  // ── 2. Hobby Hours Bar Chart ─────────────────────────────────────
+  async function loadHobbyHours() {
+    const data = await fetchJSON('/analytics/api/hobby-hours');
+    const ctx = document.getElementById('hobbyHoursChart').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Total Hours',
+          data: data.data,
+          backgroundColor: data.labels.map((_, i) => COLORS[i % COLORS.length]),
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        indexAxis: data.labels.length > 5 ? 'y' : 'x',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.parsed[data.labels.length > 5 ? 'x' : 'y'].toFixed(1)}h`
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: data.labels.length > 5 } },
+          y: { grid: { display: data.labels.length <= 5 }, beginAtZero: true }
+        }
+      },
+      plugins: [noDataPlugin('No progress data yet')]
+    });
+  }
+
+  // ── 3. Goal Doughnut Chart ───────────────────────────────────────
+  async function loadGoalDonut() {
+    const data = await fetchJSON('/analytics/api/goal-stats');
+    const ctx = document.getElementById('goalDonutChart').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Completed', 'Pending'],
+        datasets: [{
+          data: [data.completed, data.pending],
+          backgroundColor: [SUCCESS, WARNING],
+          borderWidth: 0,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { usePointStyle: true, pointStyle: 'circle', padding: 16 }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.label}: ${ctx.raw}`
+            }
+          }
+        }
+      },
+      plugins: [noDataPlugin('No goals yet')]
+    });
+  }
+
+  // ── 4. Rating Trend Line Chart ───────────────────────────────────
+  async function loadRatingTrend(days) {
+    const data = await fetchJSON(`/analytics/api/rating-trend?days=${days}`);
+    document.getElementById('ratingChartSubtitle').textContent = `Average session rating over last ${days} days`;
+
+    if (ratingChart) {
+      ratingChart.data.labels = data.labels;
+      ratingChart.data.datasets[0].data = data.data;
+      ratingChart.update();
+      return;
+    }
+
+    const ctx = document.getElementById('ratingTrendChart').getContext('2d');
+    ratingChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Avg Rating',
+          data: data.data,
+          borderColor: DANGER,
+          backgroundColor: 'rgba(239,68,68,.12)',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: DANGER,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `Rating: ${ctx.parsed.y.toFixed(1)}/10`
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: {
+            min: 1, max: 10,
+            grid: { color: 'rgba(0,0,0,.05)' },
+            ticks: { stepSize: 2 }
+          }
+        }
+      },
+      plugins: [noDataPlugin('No ratings logged yet')]
+    });
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────
+  let activeDays = 7;
+
+  async function initCharts(days) {
+    await Promise.all([
+      loadDailyHours(days),
+      loadHobbyHours(),
+      loadGoalDonut(),
+      loadRatingTrend(days)
+    ]);
+  }
+
+  document.querySelectorAll('#rangeSelector button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#rangeSelector button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDays = parseInt(btn.dataset.days);
+      loadDailyHours(activeDays);
+      loadRatingTrend(activeDays);
+    });
+  });
+
+  initCharts(activeDays);
+</script>
+</body>
+</html>

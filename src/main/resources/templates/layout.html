@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  layout.html — Thymeleaf fragment containing the sidebar and topbar.
+  Included in every page via th:replace="~{layout :: sidebar}" etc.
+-->
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     SIDEBAR FRAGMENT
+════════════════════════════════════════════════════════ -->
+<nav th:fragment="sidebar" class="sidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-logo">🎯</div>
+    <div class="brand-name">HobbyTracker</div>
+    <div class="brand-sub">Progress &amp; Goals System</div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="sidebar-nav">
+    <ul class="nav flex-column">
+
+      <span class="nav-section-label">Main</span>
+
+      <li class="nav-item">
+        <a th:href="@{/}" class="nav-link" th:classappend="${activePage == 'home'} ? 'active'">
+          <i class="fas fa-home"></i>
+          <span>Home</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a th:href="@{/dashboard}" class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'">
+          <i class="fas fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <span class="nav-section-label">Tracking</span>
+
+      <li class="nav-item">
+        <a th:href="@{/hobbies}" class="nav-link" th:classappend="${activePage == 'hobbies'} ? 'active'">
+          <i class="fas fa-star"></i>
+          <span>Hobbies</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a th:href="@{/progress}" class="nav-link" th:classappend="${activePage == 'progress'} ? 'active'">
+          <i class="fas fa-chart-line"></i>
+          <span>Progress</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a th:href="@{/goals}" class="nav-link" th:classappend="${activePage == 'goals'} ? 'active'">
+          <i class="fas fa-trophy"></i>
+          <span>Goals</span>
+        </a>
+      </li>
+
+      <span class="nav-section-label">Insights</span>
+
+      <li class="nav-item">
+        <a th:href="@{/analytics}" class="nav-link" th:classappend="${activePage == 'analytics'} ? 'active'">
+          <i class="fas fa-chart-bar"></i>
+          <span>Analytics</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a th:href="@{/profile}" class="nav-link" th:classappend="${activePage == 'profile'} ? 'active'">
+          <i class="fas fa-user-circle"></i>
+          <span>Profile</span>
+        </a>
+      </li>
+
+    </ul>
+  </div>
+
+  <!-- User info at bottom -->
+  <div class="sidebar-user">
+    <div class="user-avatar" th:text="${user != null ? user.name.substring(0,1).toUpperCase() : 'U'}">A</div>
+    <div class="user-info">
+      <div class="user-name" th:text="${user != null ? user.name : 'User'}">Alex Johnson</div>
+      <div class="user-role">Hobby Enthusiast</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     TOPBAR FRAGMENT
+════════════════════════════════════════════════════════ -->
+<header th:fragment="topbar" class="topbar">
+  <div class="topbar-title">
+    <span th:text="${pageTitle != null ? pageTitle : 'Dashboard'}">Dashboard</span>
+  </div>
+  <div class="topbar-actions">
+    <span class="topbar-greeting">
+      Hello, <strong th:text="${user != null ? user.name : 'User'}">Alex</strong> 👋
+    </span>
+    <a th:href="@{/progress/add}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus me-1"></i> Log Progress
+    </a>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════
+     HEAD FRAGMENT (common meta + CSS imports)
+════════════════════════════════════════════════════════ -->
+<th:block th:fragment="head">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Track your hobbies, log progress, and achieve goals with HobbyTracker."/>
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</th:block>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS FRAGMENT
+════════════════════════════════════════════════════════ -->
+<th:block th:fragment="scripts">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Auto-dismiss flash messages
+    setTimeout(() => {
+      document.querySelectorAll('.alert-dismissible').forEach(el => {
+        const bsAlert = new bootstrap.Alert(el);
+        bsAlert.close();
+      });
+    }, 4000);
+  </script>
+</th:block>
+
+</body>
+</html>

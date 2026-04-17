@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title th:text="${isEdit ? 'Edit Hobby' : 'Add Hobby'} + ' — Hobby Progress Tracking System'">Hobby Form</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle=${formTitle}"></th:block>
+
+    <main class="page-content">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/hobbies">Hobbies</a></li>
+          <li class="breadcrumb-item active" th:text="${formTitle}">Add Hobby</li>
+        </ol>
+      </nav>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-7 fade-in-up">
+          <div class="card">
+            <div class="card-header">
+              <i class="fas fa-star text-primary-custom"></i>
+              <span th:text="${formTitle}">Add New Hobby</span>
+            </div>
+            <div class="card-body">
+
+              <form th:action="${isEdit ? '/hobbies/edit/' + hobby.id : '/hobbies/add'}"
+                    th:object="${hobby}" method="post" novalidate>
+
+                <!-- Name -->
+                <div class="mb-3">
+                  <label class="form-label" for="hobbyName">
+                    Hobby Name <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" class="form-control"
+                         th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                         id="hobbyName" th:field="*{name}"
+                         placeholder="e.g. Guitar, Painting, Running..." required/>
+                  <div class="invalid-feedback" th:errors="*{name}">Name error</div>
+                </div>
+
+                <!-- Category -->
+                <div class="mb-3">
+                  <label class="form-label" for="hobbyCategory">Category</label>
+                  <select class="form-select" id="hobbyCategory" th:field="*{category}">
+                    <option value="">Select a category...</option>
+                    <option value="Art">🎨 Art</option>
+                    <option value="Music">🎵 Music</option>
+                    <option value="Sports">⚽ Sports</option>
+                    <option value="Technology">💻 Technology</option>
+                    <option value="Reading">📚 Reading</option>
+                    <option value="Cooking">🍳 Cooking</option>
+                    <option value="Gaming">🎮 Gaming</option>
+                    <option value="Fitness">🏋️ Fitness</option>
+                    <option value="Travel">✈️ Travel</option>
+                    <option value="Writing">✍️ Writing</option>
+                    <option value="Photography">📷 Photography</option>
+                    <option value="Gardening">🌱 Gardening</option>
+                    <option value="Other">🎯 Other</option>
+                  </select>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                  <label class="form-label" for="hobbyDesc">Description</label>
+                  <textarea class="form-control" id="hobbyDesc" th:field="*{description}"
+                            placeholder="Tell us about this hobby..."></textarea>
+                </div>
+
+                <!-- Start Date -->
+                <div class="mb-4">
+                  <label class="form-label" for="hobbyStart">Start Date</label>
+                  <input type="date" class="form-control" id="hobbyStart" th:field="*{startDate}"/>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="fas fa-save me-1"></i>
+                    <span th:text="${isEdit ? 'Update Hobby' : 'Add Hobby'}">Save</span>
+                  </button>
+                  <a href="/hobbies" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

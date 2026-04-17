@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Dashboard — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Dashboard'"></th:block>
+
+    <main class="page-content">
+
+      <!-- Flash -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1><i class="fas fa-chart-pie me-2 text-primary-custom"></i>Dashboard</h1>
+        <p>Your hobby journey at a glance — updated in real time.</p>
+      </div>
+
+      <!-- ── Stat Cards ────────────────────────────────────── -->
+      <div class="row g-4 mb-4">
+
+        <div class="col-6 col-md-4 col-lg-2-4 fade-in-up delay-1" style="flex: 0 0 20%; max-width: 20%;">
+          <div class="stat-card purple">
+            <div class="stat-icon purple"><i class="fas fa-star"></i></div>
+            <div class="stat-value" th:text="${totalHobbies}">0</div>
+            <div class="stat-label">Total Hobbies</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4 fade-in-up delay-2" style="flex: 0 0 20%; max-width: 20%;">
+          <div class="stat-card amber">
+            <div class="stat-icon amber"><i class="fas fa-bullseye"></i></div>
+            <div class="stat-value" th:text="${activeGoals}">0</div>
+            <div class="stat-label">Active Goals</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4 fade-in-up delay-3" style="flex: 0 0 20%; max-width: 20%;">
+          <div class="stat-card green">
+            <div class="stat-icon green"><i class="fas fa-trophy"></i></div>
+            <div class="stat-value" th:text="${completedGoals}">0</div>
+            <div class="stat-label">Goals Done</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4 fade-in-up delay-4" style="flex: 0 0 20%; max-width: 20%;">
+          <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+            <div class="stat-value" th:text="${#numbers.formatDecimal(weeklyHours, 1, 1)}">0.0</div>
+            <div class="stat-label">Weekly Hours</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4 fade-in-up delay-5" style="flex: 0 0 20%; max-width: 20%;">
+          <div class="stat-card red">
+            <div class="stat-icon red"><i class="fas fa-pen"></i></div>
+            <div class="stat-value" th:text="${totalProgress}">0</div>
+            <div class="stat-label">Sessions Logged</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Goal Completion & Recent Hobbies ─────────────── -->
+      <div class="row g-4">
+
+        <!-- Goal Completion Card -->
+        <div class="col-lg-4 fade-in-up delay-2">
+          <div class="card h-100">
+            <div class="card-header">
+              <i class="fas fa-trophy text-warning"></i> Goal Progress
+            </div>
+            <div class="card-body">
+              <div class="text-center mb-4">
+                <div class="stat-value" th:text="${completionPct + '%'}">0%</div>
+                <div class="stat-label mt-1">Overall Completion</div>
+              </div>
+              <div class="progress mb-3">
+                <div class="progress-bar"
+                     th:style="'width: ' + ${completionPct} + '%'"
+                     th:text="${completionPct + '%'}">0%</div>
+              </div>
+              <div class="row text-center mt-3">
+                <div class="col-6">
+                  <div class="fw-700 text-success" th:text="${completedGoals}">0</div>
+                  <small class="text-muted">Completed</small>
+                </div>
+                <div class="col-6">
+                  <div class="fw-700 text-warning" th:text="${activeGoals}">0</div>
+                  <small class="text-muted">Pending</small>
+                </div>
+              </div>
+              <div class="mt-4 d-flex gap-2">
+                <a href="/goals" class="btn btn-outline-primary btn-sm flex-fill">View Goals</a>
+                <a href="/goals/add" class="btn btn-primary btn-sm flex-fill">+ Add Goal</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Hobbies Table -->
+        <div class="col-lg-8 fade-in-up delay-3">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-star text-primary-custom me-2"></i>Your Hobbies</span>
+              <a href="/hobbies/add" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i> Add
+              </a>
+            </div>
+            <div class="card-body p-0">
+
+              <!-- Empty state -->
+              <div th:if="${#lists.isEmpty(recentHobbies)}" class="empty-state">
+                <div class="empty-icon">🌱</div>
+                <h5>No hobbies yet</h5>
+                <p>Start by adding your first hobby to begin tracking your journey!</p>
+                <a href="/hobbies/add" class="btn btn-primary btn-sm">Add Hobby</a>
+              </div>
+
+              <!-- Table -->
+              <div th:if="${!#lists.isEmpty(recentHobbies)}" class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Hobby</th>
+                      <th>Category</th>
+                      <th>Started</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="h : ${recentHobbies}">
+                      <td>
+                        <div class="fw-700" th:text="${h.name}">Hobby</div>
+                        <small class="text-muted" th:text="${#strings.abbreviate(h.description, 50)}"></small>
+                      </td>
+                      <td>
+                        <span class="badge bg-primary bg-opacity-10 text-primary" th:text="${h.category}">-</span>
+                      </td>
+                      <td>
+                        <small class="text-muted" th:text="${h.startDate != null ? h.startDate : '-'}">-</small>
+                      </td>
+                      <td>
+                        <a th:href="@{/progress/add(hobbyId=${h.id})}" class="btn btn-sm btn-outline-success me-1">
+                          <i class="fas fa-plus"></i> Log
+                        </a>
+                        <a th:href="@{/hobbies/edit/{id}(id=${h.id})}" class="btn btn-sm btn-outline-secondary">
+                          <i class="fas fa-pen"></i>
+                        </a>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div th:if="${!#lists.isEmpty(recentHobbies)}" class="p-3 border-top">
+                <a href="/hobbies" class="btn btn-outline-primary btn-sm w-100">View All Hobbies</a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

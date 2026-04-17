@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Add Goal — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Add Goal'"></th:block>
+
+    <main class="page-content">
+
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/goals">Goals</a></li>
+          <li class="breadcrumb-item active">Add New Goal</li>
+        </ol>
+      </nav>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-7 fade-in-up">
+          <div class="card">
+            <div class="card-header">
+              <i class="fas fa-trophy text-warning"></i> Set a New Goal
+            </div>
+            <div class="card-body">
+
+              <form action="/goals/add" method="post" th:object="${goal}" novalidate>
+
+                <!-- Hobby Selection -->
+                <div class="mb-3">
+                  <label class="form-label" for="goalHobby">
+                    Hobby <span class="text-danger">*</span>
+                  </label>
+                  <select class="form-select" id="goalHobby" name="hobbyId" required>
+                    <option value="">— Choose a hobby —</option>
+                    <option th:each="h : ${allHobbies}"
+                            th:value="${h.id}"
+                            th:text="${h.name}"
+                            th:selected="${selectedHobbyId != null and h.id == selectedHobbyId}">Hobby</option>
+                  </select>
+                </div>
+
+                <!-- Goal Text -->
+                <div class="mb-4">
+                  <label class="form-label" for="goalText">
+                    Goal Description <span class="text-danger">*</span>
+                  </label>
+                  <textarea class="form-control"
+                            th:classappend="${#fields.hasErrors('goalText')} ? 'is-invalid'"
+                            id="goalText" th:field="*{goalText}"
+                            placeholder="e.g. Practice for 1 hour every day for 30 days..."
+                            rows="4" required></textarea>
+                  <div class="invalid-feedback" th:errors="*{goalText}">Goal text error</div>
+                  <div class="form-text">Be specific! Good goals are clear and measurable.</div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="fas fa-trophy me-1"></i> Set Goal
+                  </button>
+                  <a href="/goals" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+              </form>
+
+            </div>
+          </div>
+
+          <!-- Tips Card -->
+          <div class="card mt-4">
+            <div class="card-body">
+              <h6 class="fw-700 mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Goal-Setting Tips</h6>
+              <ul class="mb-0 text-muted" style="font-size:13px; line-height:2;">
+                <li>Make goals <strong>specific</strong> — "Practice 30 mins daily" not just "Practice more"</li>
+                <li>Break big goals into <strong>smaller milestones</strong></li>
+                <li>Set a <strong>time frame</strong> to keep yourself accountable</li>
+                <li>Goals should be <strong>challenging but achievable</strong></li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

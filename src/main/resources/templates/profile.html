@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Profile — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Profile'"></th:block>
+
+    <main class="page-content">
+
+      <!-- Flash -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-3">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1><i class="fas fa-user-circle me-2 text-primary-custom"></i>Profile</h1>
+        <p>Manage your personal information and preferences.</p>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- ── Profile Card ──────────────────────────────── -->
+        <div class="col-lg-4 fade-in-up">
+          <div class="card text-center">
+            <div class="card-body py-5">
+              <!-- Avatar -->
+              <div class="mx-auto mb-3" style="
+                width:90px; height:90px;
+                background: linear-gradient(135deg, #6c63ff, #a78bfa);
+                border-radius:50%;
+                display:flex; align-items:center; justify-content:center;
+                font-size:36px; color:#fff; font-weight:800;
+                box-shadow: 0 8px 25px rgba(108,99,255,.4);">
+                <span th:text="${user.name.substring(0,1).toUpperCase()}">A</span>
+              </div>
+
+              <h4 class="fw-800 mb-1" th:text="${user.name}">Alex Johnson</h4>
+              <p class="text-muted mb-1" th:text="${user.email}">alex@example.com</p>
+              <span class="badge" style="background:rgba(108,99,255,.12);color:#6c63ff;">
+                🎯 Hobby Enthusiast
+              </span>
+
+              <div th:if="${user.bio}" class="mt-4 text-muted" style="font-size:13.5px; line-height:1.7;"
+                   th:text="${user.bio}">Bio here</div>
+
+              <hr class="my-4"/>
+
+              <div class="d-flex justify-content-around">
+                <a href="/hobbies" class="text-decoration-none">
+                  <div class="fw-800 text-primary-custom" style="font-size:20px;">
+                    <!-- We show hobby count via page model if we wish; keep static label otherwise -->
+                    <i class="fas fa-star"></i>
+                  </div>
+                  <small class="text-muted">Hobbies</small>
+                </a>
+                <a href="/progress" class="text-decoration-none">
+                  <div class="fw-800" style="font-size:20px; color:#10b981;">
+                    <i class="fas fa-chart-line"></i>
+                  </div>
+                  <small class="text-muted">Progress</small>
+                </a>
+                <a href="/goals" class="text-decoration-none">
+                  <div class="fw-800" style="font-size:20px; color:#f59e0b;">
+                    <i class="fas fa-trophy"></i>
+                  </div>
+                  <small class="text-muted">Goals</small>
+                </a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Edit Form ─────────────────────────────────── -->
+        <div class="col-lg-8 fade-in-up delay-1">
+          <div class="card">
+            <div class="card-header">
+              <i class="fas fa-pen text-primary-custom"></i> Edit Profile
+            </div>
+            <div class="card-body">
+              <form action="/profile/update" method="post">
+
+                <div class="mb-3">
+                  <label class="form-label" for="profileName">
+                    Full Name <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" class="form-control" id="profileName" name="name"
+                         th:value="${user.name}" required
+                         placeholder="Your full name"/>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="profileEmail">Email Address</label>
+                  <input type="email" class="form-control" id="profileEmail" name="email"
+                         th:value="${user.email}" placeholder="your@email.com"/>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label" for="profileBio">Bio</label>
+                  <textarea class="form-control" id="profileBio" name="bio" rows="4"
+                            placeholder="Tell us a little about yourself and your hobbies..."
+                            th:text="${user.bio}"></textarea>
+                  <div class="form-text">Write a short bio to personalize your profile.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save me-1"></i> Save Changes
+                </button>
+
+              </form>
+            </div>
+          </div>
+
+          <!-- ── Quick Links ──────────────────────────────── -->
+          <div class="card mt-4">
+            <div class="card-header">
+              <i class="fas fa-bolt text-warning"></i> Quick Actions
+            </div>
+            <div class="card-body">
+              <div class="row g-2">
+                <div class="col-6 col-md-3">
+                  <a href="/hobbies/add" class="btn btn-outline-primary w-100 btn-sm">
+                    <i class="fas fa-plus me-1"></i> New Hobby
+                  </a>
+                </div>
+                <div class="col-6 col-md-3">
+                  <a href="/progress/add" class="btn btn-outline-success w-100 btn-sm">
+                    <i class="fas fa-clock me-1"></i> Log Session
+                  </a>
+                </div>
+                <div class="col-6 col-md-3">
+                  <a href="/goals/add" class="btn btn-outline-warning w-100 btn-sm">
+                    <i class="fas fa-bullseye me-1"></i> Add Goal
+                  </a>
+                </div>
+                <div class="col-6 col-md-3">
+                  <a href="/analytics" class="btn btn-outline-info w-100 btn-sm">
+                    <i class="fas fa-chart-bar me-1"></i> Analytics
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

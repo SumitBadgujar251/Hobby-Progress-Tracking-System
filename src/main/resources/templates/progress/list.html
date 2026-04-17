@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Progress — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Progress Log'"></th:block>
+
+    <main class="page-content">
+
+      <!-- Flash -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-3">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Header -->
+      <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h1><i class="fas fa-chart-line me-2 text-primary-custom"></i>Progress Log</h1>
+          <p>Track your practice sessions across all hobbies.</p>
+        </div>
+        <a href="/progress/add" class="btn btn-primary">
+          <i class="fas fa-plus me-1"></i> Log Session
+        </a>
+      </div>
+
+      <!-- ── Filter by Hobby ──────────────────────────────── -->
+      <div class="card mb-4 fade-in-up">
+        <div class="card-body py-3">
+          <form method="get" action="/progress" class="row g-2 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label mb-1 fw-700">Filter by Hobby</label>
+              <select name="hobbyId" class="form-select">
+                <option value="">— All Hobbies —</option>
+                <option th:each="h : ${allHobbies}"
+                        th:value="${h.id}"
+                        th:text="${h.name}"
+                        th:selected="${h.id == selectedHobbyId}">Hobby</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-1"></i> Filter
+              </button>
+            </div>
+            <div class="col-md-1">
+              <a href="/progress" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── Progress Table ───────────────────────────────── -->
+      <div class="card fade-in-up delay-1">
+        <div class="card-body p-0">
+
+          <div th:if="${#lists.isEmpty(progressList)}" class="empty-state">
+            <div class="empty-icon">📈</div>
+            <h5>No progress entries yet</h5>
+            <p>Start logging your practice sessions to see them here.</p>
+            <a href="/progress/add" class="btn btn-primary btn-sm">
+              <i class="fas fa-plus me-1"></i> Log First Session
+            </a>
+          </div>
+
+          <div th:if="${!#lists.isEmpty(progressList)}" class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Hobby</th>
+                  <th>Date</th>
+                  <th>Hours</th>
+                  <th>Rating</th>
+                  <th>Notes</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="p, stat : ${progressList}">
+                  <td class="text-muted" th:text="${currentPage * 10 + stat.index + 1}">1</td>
+                  <td>
+                    <span class="badge" style="background:rgba(108,99,255,.12); color:#6c63ff;"
+                          th:text="${p.hobby.name}">Hobby</span>
+                  </td>
+                  <td class="fw-700" th:text="${p.date}">2024-01-01</td>
+                  <td>
+                    <span class="fw-700 text-primary-custom" th:text="${p.hours + 'h'}">1h</span>
+                  </td>
+                  <td>
+                    <span class="rating-display">
+                      <i class="fas fa-star"></i>
+                      <span th:text="${p.rating + '/10'}">7/10</span>
+                    </span>
+                  </td>
+                  <td class="text-muted"
+                      th:text="${p.notes != null ? #strings.abbreviate(p.notes, 50) : '—'}">—</td>
+                  <td class="text-center">
+                    <form th:action="@{/progress/delete/{id}(id=${p.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this progress entry?')">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div th:if="${totalPages > 1}" class="d-flex justify-content-center p-3 border-top">
+            <nav>
+              <ul class="pagination mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                  <a class="page-link" th:href="@{/progress(page=${currentPage - 1}, hobbyId=${selectedHobbyId})}">
+                    <i class="fas fa-chevron-left"></i>
+                  </a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                  <a class="page-link" th:href="@{/progress(page=${i}, hobbyId=${selectedHobbyId})}"
+                     th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled'">
+                  <a class="page-link" th:href="@{/progress(page=${currentPage + 1}, hobbyId=${selectedHobbyId})}">
+                    <i class="fas fa-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

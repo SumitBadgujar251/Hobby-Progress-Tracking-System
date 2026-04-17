@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Home — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+
+<div class="d-flex">
+  <!-- Sidebar -->
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+
+  <!-- Main -->
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}">
+      <th:block th:with="pageTitle='Welcome Home'"></th:block>
+    </th:block>
+
+    <main class="page-content">
+
+      <!-- Flash messages -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- ── Hero Section ──────────────────────────────────── -->
+      <div class="hero-section fade-in-up">
+        <div class="hero-badge">
+          <i class="fas fa-sparkles"></i> Your Personal Progress Hub
+        </div>
+        <h1 class="hero-title">
+          Track Every Hobby,<br/>
+          <span>Achieve Every Goal</span>
+        </h1>
+        <p class="hero-subtitle">
+          Log your practice sessions, set meaningful goals, and visualize your growth
+          across all your hobbies — all in one beautiful place.
+        </p>
+        <div class="hero-actions">
+          <a href="/hobbies/add" class="hero-btn-primary">
+            <i class="fas fa-plus"></i> Add Your First Hobby
+          </a>
+          <a href="/dashboard" class="hero-btn-secondary">
+            <i class="fas fa-chart-pie"></i> View Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Feature Cards ────────────────────────────────── -->
+      <div class="row g-4 mb-4">
+
+        <div class="col-md-6 col-lg-3 fade-in-up delay-1">
+          <a href="/hobbies" class="text-decoration-none">
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#ede9ff; color:#6c63ff;">
+                <i class="fas fa-star"></i>
+              </div>
+              <h5>Manage Hobbies</h5>
+              <p>Add, edit, and organize your hobbies with categories and descriptions.</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="col-md-6 col-lg-3 fade-in-up delay-2">
+          <a href="/progress/add" class="text-decoration-none">
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#d1fae5; color:#10b981;">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <h5>Log Progress</h5>
+              <p>Record hours spent, rate your sessions, and add notes to track your journey.</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="col-md-6 col-lg-3 fade-in-up delay-3">
+          <a href="/goals" class="text-decoration-none">
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#fef3c7; color:#d97706;">
+                <i class="fas fa-trophy"></i>
+              </div>
+              <h5>Set Goals</h5>
+              <p>Create goals for each hobby and mark them complete as you achieve them.</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="col-md-6 col-lg-3 fade-in-up delay-4">
+          <a href="/analytics" class="text-decoration-none">
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#cffafe; color:#0891b2;">
+                <i class="fas fa-chart-bar"></i>
+              </div>
+              <h5>Analytics</h5>
+              <p>Visualize your progress with beautiful charts showing trends and insights.</p>
+            </div>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- ── Quick Stats Row ───────────────────────────────── -->
+      <div class="card fade-in-up delay-5">
+        <div class="card-body">
+          <h6 class="fw-700 mb-3"><i class="fas fa-rocket me-2 text-primary-custom"></i>Quick Start</h6>
+          <div class="row g-3 text-center">
+            <div class="col-6 col-md-3">
+              <a href="/hobbies/add" class="btn btn-outline-primary w-100">
+                <i class="fas fa-plus me-1"></i> New Hobby
+              </a>
+            </div>
+            <div class="col-6 col-md-3">
+              <a href="/progress/add" class="btn btn-outline-success w-100">
+                <i class="fas fa-clock me-1"></i> Log Session
+              </a>
+            </div>
+            <div class="col-6 col-md-3">
+              <a href="/goals/add" class="btn btn-outline-warning w-100">
+                <i class="fas fa-bullseye me-1"></i> Add Goal
+              </a>
+            </div>
+            <div class="col-6 col-md-3">
+              <a href="/analytics" class="btn btn-outline-info w-100">
+                <i class="fas fa-chart-bar me-1"></i> View Charts
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

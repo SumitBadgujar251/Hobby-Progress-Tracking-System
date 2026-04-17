@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Error — Hobby Progress Tracking System</title>
+  <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body>
+<div class="d-flex">
+  <th:block th:replace="~{layout :: sidebar}"></th:block>
+  <div class="main-wrapper">
+    <th:block th:replace="~{layout :: topbar}" th:with="pageTitle='Error'"></th:block>
+    <main class="page-content">
+      <div class="empty-state" style="padding-top:80px;">
+        <div class="empty-icon">⚠️</div>
+        <h5 th:text="${status != null ? 'Error ' + status : 'Something went wrong'}">Error</h5>
+        <p th:text="${message != null ? message : 'An unexpected error occurred. Please try again.'}">
+          An unexpected error occurred.
+        </p>
+        <a href="/" class="btn btn-primary btn-sm">
+          <i class="fas fa-home me-1"></i> Go Home
+        </a>
+      </div>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>
